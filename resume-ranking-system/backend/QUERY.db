@@ -1,0 +1,69 @@
+create database ai_resume_project;
+use ai_resume_project;
+
+-- 1. Resume Table
+CREATE TABLE resumes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    candidate_name VARCHAR(255),
+    resume_file LONGBLOB,
+    file_path VARCHAR(500),
+    file_type VARCHAR(10),
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    parsed_text TEXT,
+    raw_data JSON
+);
+
+-- 2. Skills Table
+CREATE TABLE skills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    resume_id INT,
+    skill_name VARCHAR(100),
+    confidence_score DECIMAL(3,2),
+    category VARCHAR(50), -- e.g., 'programming', 'soft_skills'
+    years_experience INT DEFAULT 0,
+    FOREIGN KEY (resume_id) REFERENCES resumes(id) ON DELETE CASCADE
+);
+
+-- 3. Job Titles/Requirements Table
+CREATE TABLE job_titles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    job_title VARCHAR(255) UNIQUE,
+    required_skills JSON, -- {"python": 0.8, "django": 0.9}
+    optional_skills JSON,
+    weight_matrix JSON,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. Analysis Results Table
+CREATE TABLE resume_analysis (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    resume_id INT,
+    job_title_id INT,
+    match_score DECIMAL(5,2),
+    years_experience INT DEFAULT 0,
+    analyzed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (resume_id) REFERENCES resumes(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_title_id) REFERENCES job_titles(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_resume_job (resume_id, job_title_id)
+);
+
+-- 5. Table for storing arrays (MySQL doesn't have ArrayField)
+CREATE TABLE analysis_missing_skills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    analysis_id INT,
+    skill_name VARCHAR(100),
+    FOREIGN KEY (analysis_id) REFERENCES resume_analysis(id) ON DELETE CASCADE
+);
+
+CREATE TABLE analysis_matching_skills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    analysis_id INT,
+    skill_name VARCHAR(100),
+    FOREIGN KEY (analysis_id) REFERENCES resume_analysis(id) ON DELETE CASCADE
+);
+
+-- Alternative: Store as JSON in resume_analysis table (simpler approach)
+ALTER TABLE resume_analysis 
+ADD COLUMN missing_skills JSON,
+ADD COLUMN matching_skills JSON;

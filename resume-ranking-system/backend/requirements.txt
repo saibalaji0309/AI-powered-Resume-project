@@ -1,0 +1,22 @@
+Django==4.2.7                # Last version supporting Python 3.10
+djangorestframework==3.14.0
+django-cors-headers==4.2.0
+mysqlclient==2.2.0           # Latest compatible with Python 3.10
+
+# Core Data Science Libraries
+pandas==2.0.3                # Last pandas compatible with Python 3.10
+numpy==1.24.4                # Last numpy compatible with Python 3.10
+scikit-learn==1.3.2          # Last scikit-learn compatible with Python 3.10
+
+# NLP & Text Processing
+spacy==3.7.2                 # Compatible with Python 3.10
+python-docx==1.0.0
+PyPDF2==3.0.1
+pdfplumber==0.10.3
+nltk==3.8.1
+textract==1.6.5
+python-magic==0.4.27
+
+# TensorFlow/Keras (OPTIONAL - for advanced AI)
+tensorflow==2.13.0           # Last TensorFlow for Python 3.10
+keras==2.13.1                # Comes with TensorFlow
